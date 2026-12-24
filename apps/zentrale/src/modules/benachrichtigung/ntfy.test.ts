@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { ntfyServer } from "../../testhilfen/ntfy.ts";
-import { istOeffentlicheAdresse } from "../dns/plan.ts";
+import { istOeffentlicheAdresse } from "../aussen/oeffentlich.ts";
 import { ntfyNachricht, ntfySenden, ntfyThema } from "./ntfy.ts";
 import type { WebhookDeps } from "./oeffentlich.ts";
 
 /*
- * BAULISTE.md Z-1105: a message to ntfy is published as JSON to the server's root (ntfy docs,
+ * A message to ntfy is published as JSON to the server's root (ntfy docs,
  * "Publish as JSON") with the topic, a title and a priority by severity; the access token goes in
  * the Authorization header; the address is the operator's, so only public https addresses are
  * reached in production, as for a webhook.

@@ -1,11 +1,11 @@
 import type { Server } from "bun";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { pforteTls } from "../../testhilfen/tls.ts";
+import { testTls } from "../../testhilfen/tls.ts";
 import { type Aufloeser, dnsFragen, type SondenDeps, sonde } from "./sonde.ts";
 
 /*
- * BAULISTE.md Z-704: the steps of the check from outside on a real TLS connection, against a
- * Pforte stand-in on 127.0.0.1 with a certificate of a test CA for `localhost`; the resolver is a
+ * The steps of the check from outside on a real TLS connection, against a
+ * A stand-in for a service on 127.0.0.1 with a certificate of a test CA for `localhost`; the resolver is a
  * fake, so no test asks a real name server (AGENTS.md, "Nie": no real servers in tests).
  */
 
@@ -17,13 +17,13 @@ const lokal: Aufloeser = {
 };
 const ZEIT = { dns: 1_000, tls: 2_000, http: 2_000 };
 
-let pforte: Server<unknown>;
-let tls: Awaited<ReturnType<typeof pforteTls>>;
+let proxy: Server<unknown>;
+let tls: Awaited<ReturnType<typeof testTls>>;
 let abgelaufen: Server<unknown>;
 
 beforeAll(async () => {
-  tls = await pforteTls();
-  pforte = Bun.serve({
+  tls = await testTls();
+  proxy = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
     tls: { cert: tls.zertifikat, key: tls.schluessel },
@@ -35,7 +35,7 @@ beforeAll(async () => {
     },
   });
   // a certificate that ended two days ago
-  const alt = await pforteTls(Date.now() - 3 * 86_400_000);
+  const alt = await testTls(Date.now() - 3 * 86_400_000);
   abgelaufen = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -45,14 +45,14 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  pforte.stop(true);
+  proxy.stop(true);
   abgelaufen.stop(true);
 });
 
 // The stand-ins listen on loopback, which the Zentrale itself never connects to
 const deps = (teil: Partial<SondenDeps> = {}): SondenDeps => ({
   aufloeser: lokal,
-  port: pforte.port ?? 0,
+  port: proxy.port ?? 0,
   ca: tls.ca,
   zeitlimitMs: ZEIT,
   adresseErlaubt: () => true,
@@ -169,7 +169,7 @@ describe("sonde", () => {
   });
 
   it("tells a certificate it does not trust or that expired from no connection", async () => {
-    const fremd = await sonde(deps({ ca: (await pforteTls()).ca }))("localhost", "/health");
+    const fremd = await sonde(deps({ ca: (await testTls()).ca }))("localhost", "/health");
     expect(fremd.tls).toMatchObject({ ok: false, art: "zertifikat" });
     expect(fremd.http).toBeUndefined();
     const alt = await sonde(deps({ port: abgelaufen.port ?? 0 }))("localhost", "/health");
