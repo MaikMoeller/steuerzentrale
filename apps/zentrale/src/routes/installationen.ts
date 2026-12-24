@@ -29,9 +29,9 @@ import type { Anfrage, Registrar } from "./zugang.ts";
  * first (a preview that writes nothing), then makes the installation with the same input: app and
  * version of an imported manifest (Z-501). No
  * answer carries a secret: the encrypted column stays in the Zentrale. Each installation comes with
- * its state (Z-403), unknown 90 s after the last report, the page also with its history and the
- * form of its settings, with which "Einstellungen ändern" configures it anew (Z-404), and which
- * actions its manifest offers (Z-405, routes/aktionen.ts).
+ * its state (Z-403), unknown 90 s after the last report, and which actions its manifest offers
+ * (Z-405, routes/aktionen.ts), the page also with its history and the form of its settings, with
+ * which "Einstellungen ändern" configures it anew (Z-404).
  */
 
 const id = z.string().min(1).max(200);
@@ -115,6 +115,7 @@ export const installationAntwort = (i: Installation, jetzt: number) => ({
   einstellungen: JSON.parse(i.einstellungen) as unknown,
   zustand: i.zustand,
   health: healthAntwort(i, jetzt),
+  aktionen: angeboteneAktionen(i),
   angelegtVon: i.angelegtVon,
   angelegtAm: i.angelegtAm,
   geaendertAm: i.geaendertAm,
@@ -159,7 +160,6 @@ export const installationenRouten = (route: Registrar, deps: RoutenDeps): void =
     auftraege: auftraegeAntwort(deps, i),
     verlauf: verlaufLesen(deps.db, i.betreiberId, i.installationId),
     formular: installationsFormular(deps.schluessel, i),
-    aktionen: angeboteneAktionen(i),
   });
 
   route("GET /api/v1/installationen", (c) =>
