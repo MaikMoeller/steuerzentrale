@@ -1,5 +1,9 @@
 import { setLocale } from "@steuerzentrale/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  apiBenachrichtigungen,
+  benachrichtigungsQuelleEinsetzen,
+} from "../daten/benachrichtigungen.ts";
 import { apiZentrale, zentraleEinsetzen } from "../daten/zentrale.ts";
 import { aufraeumen, demoEinsetzen, oeffne, warten } from "../seiten/test-dom.tsx";
 import { api } from "./api.ts";
@@ -81,13 +85,40 @@ describe("the guard at a change of page", () => {
     expect(await gehe(router, "/protokoll")).toBe("/anmelden");
   });
 
-  it("says that the session ended elsewhere, and the change after it leads to the sign-in", async () => {
-    zentraleEinsetzen(apiZentrale);
-    const { root, router } = await oeffne("/einstellungen");
-    lage = abgemeldet;
-    andere = abgemeldet;
-    expect(await gehe(router, "/protokoll")).toBe("/protokoll");
-    expect(root.querySelector("main")?.textContent).toContain("Du bist nicht mehr angemeldet.");
+  it.each([
+    ["/protokoll", {}],
+    ["/einstellungen", { tab: "melden" }],
+  ] as const)(
+    "says at %s that the session ended elsewhere, then leads to the sign-in",
+    async (to, search) => {
+      zentraleEinsetzen(apiZentrale);
+      benachrichtigungsQuelleEinsetzen(apiBenachrichtigungen);
+      const { root, router } = await oeffne("/");
+      lage = abgemeldet;
+      andere = abgemeldet;
+      await router.navigate({ to, search });
+      await vi.waitFor(() =>
+        expect(root.querySelector("main")?.textContent).toContain("Du bist nicht mehr angemeldet."),
+      );
+      expect(await gehe(router, "/")).toBe("/anmelden");
+    },
+  );
+
+  it("is not kept from a slow answer after a newer one said signed out", async () => {
+    const { router } = await oeffne("/anmelden");
+    const offen: (() => void)[] = [];
+    vi.stubGlobal("fetch", async (pfad: string) => {
+      if (pfad !== FRAGE) return antworten(andere);
+      const antwort = antworten(lage);
+      if (lage === bereit) await new Promise<void>((fertig) => offen.push(fertig));
+      return antwort;
+    });
+    router.navigate({ to: "/protokoll" });
+    await vi.waitFor(() => expect(offen).toHaveLength(1));
+    lage = abgemeldet; // ended in another tab
+    expect(await gehe(router, "/einstellungen")).toBe("/anmelden");
+    offen[0]?.();
+    await warten();
     expect(await gehe(router, "/")).toBe("/anmelden");
   });
 });
@@ -191,6 +222,18 @@ describe("the state of the session", () => {
     andere = { status: 403, koerper: { fehler: "zweiter_faktor_fehlt" } };
     lage = ohneFaktor;
     await api("/api/v1/uebersicht");
+    expect(await sitzungsZustand()).toBe("einrichtung");
+  });
+
+  it.each([
+    ["the second factor", "/api/auth/two-factor/verify-totp", 200],
+    ["a passkey", "/api/auth/passkey/verify-authentication", 200],
+    ["a sign-in that failed", "/api/auth/sign-in/email", 500],
+  ] as const)("is asked again after %s", async (_, pfad, status) => {
+    expect(await sitzungsZustand()).toBe("bereit");
+    andere = { status, koerper: {} };
+    lage = ohneFaktor;
+    await api(pfad, { body: {} });
     expect(await sitzungsZustand()).toBe("einrichtung");
   });
 
