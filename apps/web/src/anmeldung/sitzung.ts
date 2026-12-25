@@ -1,4 +1,5 @@
-import { api } from "./api.ts";
+import { type Antwort, anfragen, api } from "./api.ts";
+import { gemerkt, sitzungVerwerfen } from "./gemerkt.ts";
 
 /**
  * Where a page sends the browser before it shows anything: the shell needs an account with its
@@ -28,13 +29,32 @@ export type Einrichtung = {
   zweiterFaktor: boolean;
 };
 
-export const einrichtungLesen = () => api<Einrichtung>("/api/v1/einrichtung");
+const EINRICHTUNG = "/api/v1/einrichtung";
 
-export const sitzungsZustand = async (): Promise<Zustand> => {
-  const antwort = await einrichtungLesen();
+export const einrichtungLesen = () => api<Einrichtung>(EINRICHTUNG);
+
+const zustandAus = (antwort: Antwort<Einrichtung>): Zustand => {
   if (!antwort.ok) return antwort.status === 401 ? "abgemeldet" : "unbekannt";
   if (!antwort.daten.zweiterFaktor) return "einrichtung";
   return "bereit";
+};
+
+/** How long a ready session is taken as ready without asking: a tab left alone asks again first */
+const BEREIT_GILT_MS = 5 * 60_000;
+
+/**
+ * The state of the session. Only "bereit" is kept, so a change of page does not wait for it; any
+ * other state is asked for anew. If the session is forgotten (`sitzungVerwerfen`) while the question
+ * is on its way, the answer belongs to the one before, and the question is asked again.
+ */
+export const sitzungsZustand = async (): Promise<Zustand> => {
+  const { sitzung } = gemerkt;
+  if (Date.now() < sitzung.bereitBis) return "bereit";
+  // not `api`: its own 401 would forget the session and ask without end
+  const zustand = zustandAus(await anfragen<Einrichtung>(EINRICHTUNG));
+  if (sitzung !== gemerkt.sitzung) return sitzungsZustand();
+  if (zustand === "bereit") sitzung.bereitBis = Date.now() + BEREIT_GILT_MS;
+  return zustand;
 };
 
 /**
@@ -47,7 +67,19 @@ export const waechterEinsetzen = (pruefung: () => Promise<Zustand>): void => {
   pruefen = pruefung;
 };
 
-export const zielVor = async (pfad: string): Promise<string | undefined> =>
-  pruefen && !ohneRahmen(pfad) ? zielFuer(pfad, await pruefen()) : undefined;
+const seiteDavor = { ohneRahmen: false };
 
-export const abmelden = () => api("/api/auth/sign-out", { body: {} });
+export const zielVor = async (pfad: string): Promise<string | undefined> => {
+  // Sign-in, setup, invitation and first owner start a session or change it: what was known does
+  // not count after them. Forgotten on leaving, not on opening: a question still on its way while
+  // the page opens may be answered for the account before.
+  if (seiteDavor.ohneRahmen) sitzungVerwerfen();
+  seiteDavor.ohneRahmen = ohneRahmen(pfad);
+  return pruefen && !ohneRahmen(pfad) ? zielFuer(pfad, await pruefen()) : undefined;
+};
+
+/** Ends the session; without an answer too the state is asked again, not taken from before */
+export const abmelden = async (): Promise<void> => {
+  await api("/api/auth/sign-out", { body: {} });
+  sitzungVerwerfen();
+};

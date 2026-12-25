@@ -1,3 +1,5 @@
+import { sitzungVerwerfen } from "./gemerkt.ts";
+
 /**
  * Calls of the Zentrale's API under the interface's own origin (Vite passes /api on). Errors come
  * back as values (docs/entwicklung.md): status 0 means no answer at all. After Speicherstadt/soll,
@@ -23,10 +25,10 @@ const fehlschlag = (status: number, inhalt: Fehlerkoerper): Fehlschlag => ({
   ...(typeof inhalt.detail === "string" ? { detail: inhalt.detail } : {}),
 });
 
-export const api = async <T>(
-  pfad: string,
-  init: { method?: string; body?: unknown } = {},
-): Promise<Antwort<T>> => {
+type Anfrage = { method?: string; body?: unknown };
+
+/** Without a look at the session; pages use `api` */
+export const anfragen = async <T>(pfad: string, init: Anfrage = {}): Promise<Antwort<T>> => {
   let antwort: Response;
   try {
     antwort = await fetch(pfad, {
@@ -47,4 +49,12 @@ export const api = async <T>(
   }
   if (antwort.ok) return { ok: true, status: antwort.status, daten: daten as T };
   return fehlschlag(antwort.status, (daten as Fehlerkoerper | null) ?? {});
+};
+
+/** Whatever request the Zentrale refuses for the session: it is not ready any more */
+export const api = async <T>(pfad: string, init?: Anfrage): Promise<Antwort<T>> => {
+  const antwort = await anfragen<T>(pfad, init);
+  if (!antwort.ok && (antwort.status === 401 || antwort.fehler === "zweiter_faktor_fehlt"))
+    sitzungVerwerfen();
+  return antwort;
 };
