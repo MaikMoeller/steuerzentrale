@@ -135,6 +135,17 @@ describe("a write from a page of another origin", () => {
   });
 });
 
+describe("the input of a write", () => {
+  it.each(SCHREIBEND)("%s refuses a field it does not know", async (name) => {
+    const { pfad, init } = anfrage(name);
+    const { status, daten } = await personen.inhaber.json(pfad, {
+      ...init,
+      body: { gibt_es_nicht: true },
+    });
+    expect({ status, daten }).toEqual({ status: 400, daten: { fehler: "ungueltig" } });
+  });
+});
+
 describe("the public routes", () => {
   it.each(NAMEN.filter((name) => ROUTEN[name].art === "oeffentlich"))(
     "%s answers without a session",
