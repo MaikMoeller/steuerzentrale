@@ -1,5 +1,6 @@
 import { setLocale } from "@steuerzentrale/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { apiZentrale, zentraleEinsetzen } from "../daten/zentrale.ts";
 import { aufraeumen, demoEinsetzen, oeffne, warten } from "../seiten/test-dom.tsx";
 import { api } from "./api.ts";
 import { sitzungVerwerfen } from "./gemerkt.ts";
@@ -79,6 +80,16 @@ describe("the guard at a change of page", () => {
     vi.setSystemTime(Date.now() + 6 * 60_000);
     expect(await gehe(router, "/protokoll")).toBe("/anmelden");
   });
+
+  it("says that the session ended elsewhere, and the change after it leads to the sign-in", async () => {
+    zentraleEinsetzen(apiZentrale);
+    const { root, router } = await oeffne("/einstellungen");
+    lage = abgemeldet;
+    andere = abgemeldet;
+    expect(await gehe(router, "/protokoll")).toBe("/protokoll");
+    expect(root.querySelector("main")?.textContent).toContain("Du bist nicht mehr angemeldet.");
+    expect(await gehe(router, "/")).toBe("/anmelden");
+  });
 });
 
 /** Fills in every field of the page's form and sends it */
@@ -130,6 +141,39 @@ describe("another account in the same tab", () => {
     lage = ohneFaktor;
     await absenden(root);
     expect(router.state.location.pathname).toBe("/einrichtung");
+  });
+
+  // Signed in before, back at the sign-in: the answer to it comes only after one went back again
+  const anmeldenUndZurueck = async (koerper: object, danach: Lage) => {
+    const { root, router } = await oeffne("/protokoll");
+    await router.navigate({ to: "/anmelden" });
+    await warten();
+    let ankommen = () => {};
+    vi.stubGlobal("fetch", async (pfad: string) => {
+      if (pfad === FRAGE) return antworten(lage);
+      await new Promise<void>((fertig) => {
+        ankommen = fertig;
+      });
+      lage = danach;
+      return antworten({ status: 200, koerper });
+    });
+    await absenden(root);
+    router.history.back();
+    await warten();
+    expect(router.state.location.pathname).toBe("/protokoll");
+    ankommen();
+    await warten();
+    return router;
+  };
+
+  it("is asked about if one went back while its sign-in was on its way", async () => {
+    const router = await anmeldenUndZurueck({}, ohneFaktor);
+    expect(router.state.location.pathname).toBe("/einrichtung");
+  });
+
+  it("is asked about if one went back and its sign-in still wants the code", async () => {
+    const router = await anmeldenUndZurueck({ twoFactorRedirect: true }, abgemeldet);
+    expect(await gehe(router, "/einstellungen")).toBe("/anmelden");
   });
 });
 
