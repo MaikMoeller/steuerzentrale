@@ -37,8 +37,10 @@ export type Quelle = Uebersicht["quellen"][number];
 export type Verfuegbarkeit = VerfuegbarkeitAntwort["monate"];
 
 export type Schwere = Ereignis["schwere"];
-/** The filters of the list the pages set */
-export type EreignisFilter = Pick<FilterDerZentrale, "schwere" | "ziel">;
+/** The filters the pages set; the Zentrale takes any text as a severity, the pages only a known one */
+export type EreignisFilter = Pick<FilterDerZentrale, "ziel"> & {
+  [K in keyof Pick<FilterDerZentrale, "schwere">]: Schwere[];
+};
 
 /** An entry without the content of the change, which no page shows */
 export type AuditEintrag = Omit<AuditZeile, "inhalt">;

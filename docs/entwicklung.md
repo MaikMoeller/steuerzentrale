@@ -43,9 +43,11 @@ Die Technik folgt `tech-stack.md` in [firsttris/workflows](https://github.com/fi
 **Solid 2 statt React** und **ein Hono-Server mit statischer SPA statt TanStack Start**. Die Versionen für Solid 2 nennt
 der Skill `solid-2`.
 
-Die Oberfläche schreibt keine Typen von `/api/v1` ab: Die Zentrale exportiert den Typ jeder Antwort, die die Oberfläche
-liest, und jeder Eingabe, die sie schickt; `apps/web/src` holt ihn mit `import type` aus `apps/zentrale/src`. Ändert sich
-dort etwas, das die Oberfläche benutzt, wird `bun run typecheck` rot. Zur Laufzeit importiert sie nichts aus der Zentrale.
+Die Oberfläche schreibt keine Typen von `/api/v1` ab: Die Zentrale exportiert den Typ jeder erfolgreichen Antwort, die
+die Oberfläche liest, und jeder Eingabe, die sie schickt; `apps/web/src` holt ihn mit `import type` aus
+`apps/zentrale/src`. Ändert sich so ein Typ an einer Stelle, die die Oberfläche benutzt, wird `bun run typecheck` rot.
+Nur Fehler (`fehler`, `detail`) liest `anmeldung/api.ts` mit einem eigenen Typ. Zur Laufzeit importiert sie nichts aus der
+Zentrale.
 
 ### Code { #code }
 

@@ -1,5 +1,9 @@
 import { describe, expectTypeOf, it } from "vitest";
-import type { TestAntwort } from "../../../zentrale/src/routes/benachrichtigungen.ts";
+import type {
+  EntfernenEingabe,
+  TestAntwort,
+} from "../../../zentrale/src/routes/benachrichtigungen.ts";
+import type { OhneAngaben } from "../../../zentrale/src/routes/deps.ts";
 import type { DienstAntwort, QuelleEingabe } from "../../../zentrale/src/routes/dienste.ts";
 import type {
   AnnehmenEingabe,
@@ -11,7 +15,11 @@ import type {
   ErsterInhaberEingabe,
 } from "../../../zentrale/src/routes/erster-inhaber.ts";
 import type { Einrichtung } from "../anmeldung/sitzung.ts";
-import type { Benachrichtigungen, NeuerEmpfaenger, SmtpAenderung } from "./benachrichtigungen.ts";
+import type {
+  Benachrichtigungen,
+  EinstellungenEingabe,
+  NeuerEmpfaenger,
+} from "./benachrichtigungen.ts";
 import type {
   AuditEintrag,
   DienstAngaben,
@@ -65,7 +73,9 @@ describe("the types taken from the Zentrale", () => {
 
   it("hold no any in a request", () => {
     expectTypeOf<AnyIn<DienstAngaben>>().toEqualTypeOf<never>();
-    expectTypeOf<AnyIn<SmtpAenderung>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<EinstellungenEingabe>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<EntfernenEingabe>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<OhneAngaben>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<NeuerEmpfaenger>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<QuelleEingabe>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<AnsehenEingabe>>().toEqualTypeOf<never>();

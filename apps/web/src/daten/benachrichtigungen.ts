@@ -23,12 +23,11 @@ export type Smtp = NonNullable<Benachrichtigungen["smtp"]>;
 export type Sicherheit = Smtp["sicherheit"];
 export type Zustellung = Benachrichtigungen["zustellungen"][number];
 
-/** What the form sends; a password left out keeps the one set */
-export type SmtpAenderung = NonNullable<EinstellungenEingabe["smtp"]>;
 export type NeuerEmpfaenger = EmpfaengerEingabe;
 
 export type BenachrichtigungsQuelle = {
   lesen: () => Promise<Antwort<Benachrichtigungen>>;
+  /** A password left out keeps the one set */
   setzen: (neu: EinstellungenEingabe) => Promise<Antwort<Benachrichtigungen>>;
   anlegen: (neu: NeuerEmpfaenger) => Promise<Antwort<Empfaenger>>;
   entfernen: (empfaengerId: string) => Promise<Antwort<null>>;
