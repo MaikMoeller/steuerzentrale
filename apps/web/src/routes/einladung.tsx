@@ -1,7 +1,11 @@
 import { Button, m } from "@steuerzentrale/ui";
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createSignal, onSettled, Show } from "solid-js";
-import type { EinladungAnsicht } from "../../../zentrale/src/routes/einladungen.ts";
+import type {
+  AnnehmenEingabe,
+  AnsehenEingabe,
+  EinladungAnsicht,
+} from "../../../zentrale/src/routes/einladungen.ts";
 import { api } from "../anmeldung/api.ts";
 import {
   Fehler,
@@ -10,7 +14,7 @@ import {
   KartenSeite,
   ROLLEN_TEXT,
 } from "../seiten/anmeldung-teile.tsx";
-import { KontoFelder } from "../seiten/konto-felder.tsx";
+import { KontoFelder, kontoEingabe } from "../seiten/konto-felder.tsx";
 
 /**
  * Accepting an invitation (docs/anmeldung.md): the token stands after the `#` of the link, so it
@@ -22,14 +26,14 @@ const EinladungSeite = () => {
   const [fehler, setFehler] = createSignal("");
   const token = () => location.hash.slice(1);
   onSettled(() => {
-    void api<EinladungAnsicht>("/api/v1/einladung/ansehen", { body: { token: token() } }).then(
-      (antwort) => (antwort.ok ? setEinladung(antwort.daten) : setFehler(fehlerText(antwort))),
+    const eingabe: AnsehenEingabe = { token: token() };
+    void api<EinladungAnsicht>("/api/v1/einladung/ansehen", { body: eingabe }).then((antwort) =>
+      antwort.ok ? setEinladung(antwort.daten) : setFehler(fehlerText(antwort)),
     );
   });
   const annehmen = async (event: SubmitEvent) => {
-    const antwort = await api("/api/v1/einladung/annehmen", {
-      body: { ...felder(event), token: token() },
-    });
+    const eingabe: AnnehmenEingabe = { ...kontoEingabe(felder(event)), token: token() };
+    const antwort = await api("/api/v1/einladung/annehmen", { body: eingabe });
     if (!antwort.ok) return setFehler(fehlerText(antwort));
     await navigate({ to: "/einrichtung" });
   };

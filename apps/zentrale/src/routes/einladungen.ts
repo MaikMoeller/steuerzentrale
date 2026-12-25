@@ -19,6 +19,8 @@ import type { Registrar } from "./zugang.ts";
 const einladenSchema = z.object({ rolle: z.enum(ROLLEN) }).strict();
 const tokenSchema = z.object({ token: z.string().min(1).max(256) }).strict();
 const annehmenSchema = kontoSchema.extend({ token: z.string().min(1).max(256) }).strict();
+export type AnsehenEingabe = z.input<typeof tokenSchema>;
+export type AnnehmenEingabe = z.input<typeof annehmenSchema>;
 
 const kontextVon = (c: { get: (k: "betreiberId" | "nutzerId") => string }, jetzt: number) => ({
   betreiberId: c.get("betreiberId"),

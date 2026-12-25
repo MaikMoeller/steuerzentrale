@@ -4,6 +4,7 @@ import type { Seite } from "../../../zentrale/src/modules/betrieb/seite.ts";
 import type {
   DienstAngaben,
   DienstAntwort,
+  QuelleEingabe,
   TokenAntwort,
   UebersichtAntwort,
   VerfuegbarkeitAntwort,
@@ -88,7 +89,7 @@ export const apiZentrale: Zentrale = {
   dienstAnlegen: (a) => api(`${V1}/dienste`, { body: a }),
   dienstAendern: (id, a) => api(dienst(id), { method: "PUT", body: a }),
   dienstEntfernen: (id) => api(dienst(id), { method: "DELETE" }),
-  quelleAnlegen: (name) => api(`${V1}/quellen`, { body: { name } }),
+  quelleAnlegen: (name) => api(`${V1}/quellen`, { body: { name } satisfies QuelleEingabe }),
   tokenErneuern: (id) => api(`${server(id)}/token`, { body: {} }),
   quelleEntfernen: (id) => api(server(id), { method: "DELETE" }),
   ereignisse: (filter, weiter) => api(`${V1}/ereignisse${abfrage(filter, weiter)}`),

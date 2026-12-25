@@ -50,6 +50,7 @@ const angabenSchema = angabenFelder.transform((a) => ({
 }));
 
 const quelleSchema = z.object({ name }).strict();
+export type QuelleEingabe = z.input<typeof quelleSchema>;
 
 export type UebersichtAntwort = {
   befunde: OffenerBefund[];

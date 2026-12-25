@@ -13,6 +13,7 @@ import type { Registrar } from "./zugang.ts";
 const ersterInhaberSchema = kontoSchema
   .extend({ code: z.string().min(1).max(256), betreiber: z.string().trim().min(1).max(100) })
   .strict();
+export type ErsterInhaberEingabe = z.input<typeof ersterInhaberSchema>;
 
 type Inhaber = { betreiber: string; name: string; email: string; passwort?: string | undefined };
 
