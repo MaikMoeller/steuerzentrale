@@ -1,4 +1,6 @@
 import { describe, expectTypeOf, it } from "vitest";
+import type { TestAntwort } from "../../../zentrale/src/routes/benachrichtigungen.ts";
+import type { DienstAntwort } from "../../../zentrale/src/routes/dienste.ts";
 import type { EinladungAnsicht } from "../../../zentrale/src/routes/einladungen.ts";
 import type { ErsterInhaberAntwort } from "../../../zentrale/src/routes/erster-inhaber.ts";
 import type { Einrichtung } from "../anmeldung/sitzung.ts";
@@ -10,6 +12,7 @@ import type {
   Ich,
   Mitglied,
   NeuesToken,
+  Seite,
   Uebersicht,
   Verfuegbarkeit,
 } from "./zentrale.ts";
@@ -17,7 +20,8 @@ import type {
 /*
  * The web takes the Zentrale's types over the declarations `tsc -b` writes to node_modules/.tsbuild.
  * A module missing from there would turn a type into `any` without an error, and a change in the
- * Zentrale would no longer reach the web. So no type of an answer or a request holds an `any`.
+ * Zentrale would no longer reach the web. So no type of an answer or a request holds an `any`. Only
+ * `tsc` checks this; under vitest these tests always pass.
  */
 
 type IstAny<T> = 0 extends 1 & T ? true : false;
@@ -39,12 +43,14 @@ describe("the types taken from the Zentrale", () => {
   it("hold no any in an answer", () => {
     expectTypeOf<AnyIn<Uebersicht>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<Verfuegbarkeit>>().toEqualTypeOf<never>();
-    expectTypeOf<AnyIn<Ereignis>>().toEqualTypeOf<never>();
-    expectTypeOf<AnyIn<AuditEintrag>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<Seite<Ereignis>>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<Seite<AuditEintrag>>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<Mitglied>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<Ich>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<DienstAntwort>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<NeuesToken>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<Benachrichtigungen>>().toEqualTypeOf<never>();
+    expectTypeOf<AnyIn<TestAntwort>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<Einrichtung>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<EinladungAnsicht>>().toEqualTypeOf<never>();
     expectTypeOf<AnyIn<ErsterInhaberAntwort>>().toEqualTypeOf<never>();

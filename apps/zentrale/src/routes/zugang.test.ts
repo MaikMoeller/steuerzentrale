@@ -144,6 +144,24 @@ describe("the input of a write", () => {
     });
     expect({ status, daten }).toEqual({ status: 400, daten: { fehler: "ungueltig" } });
   });
+
+  it("is checked without a session too: valid but for one field it does not know", async () => {
+    const einladung = await personen.inhaber.json("/api/v1/einladungen", {
+      body: { rolle: "mitglied" },
+    });
+    const token = (einladung.daten as { link: string }).link.split("#")[1];
+    const konto = { name: "Nora Neu", email: "nora@betreiber.test" };
+    const status = async (pfad: string, body: object) =>
+      (await server.browser().json(pfad, { body })).status;
+    const fremd = { gibt_es_nicht: true };
+    const ansehen = "/api/v1/einladung/ansehen";
+    expect(await status(ansehen, { token })).toBe(200);
+    expect(await status(ansehen, { token, ...fremd })).toBe(404);
+    expect(await status("/api/v1/einladung/annehmen", { ...konto, token, ...fremd })).toBe(400);
+    const inhaber = { ...konto, code: "falsch", betreiber: "Zweiter" };
+    expect(await status("/api/v1/erster-inhaber", inhaber)).toBe(409);
+    expect(await status("/api/v1/erster-inhaber", { ...inhaber, ...fremd })).toBe(400);
+  });
 });
 
 describe("the public routes", () => {

@@ -1,11 +1,9 @@
 import type { Ruhezeit, Schwere } from "@steuerzentrale/planung";
-import type {
-  Empfaenger,
-  NeueEinstellungen,
-  NeuerEmpfaenger,
-} from "../../../zentrale/src/modules/benachrichtigung/index.ts";
+import type { Empfaenger } from "../../../zentrale/src/modules/benachrichtigung/index.ts";
 import type {
   BenachrichtigungenAntwort,
+  EinstellungenEingabe,
+  EmpfaengerEingabe,
   TestAntwort,
 } from "../../../zentrale/src/routes/benachrichtigungen.ts";
 import { type Antwort, api } from "../anmeldung/api.ts";
@@ -17,18 +15,19 @@ import { type Antwort, api } from "../anmeldung/api.ts";
  * the Zentrale and never come back.
  */
 
-export type { Empfaenger, NeuerEmpfaenger, Ruhezeit, Schwere };
+export type { Empfaenger, Ruhezeit, Schwere };
 export type Benachrichtigungen = BenachrichtigungenAntwort;
 export type Smtp = NonNullable<Benachrichtigungen["smtp"]>;
 export type Sicherheit = Smtp["sicherheit"];
 export type Zustellung = Benachrichtigungen["zustellungen"][number];
 
 /** What the form sends; a password left out keeps the one set */
-export type SmtpAenderung = NonNullable<NeueEinstellungen["smtp"]>;
+export type SmtpAenderung = NonNullable<EinstellungenEingabe["smtp"]>;
+export type NeuerEmpfaenger = EmpfaengerEingabe;
 
 export type BenachrichtigungsQuelle = {
   lesen: () => Promise<Antwort<Benachrichtigungen>>;
-  setzen: (neu: NeueEinstellungen) => Promise<Antwort<Benachrichtigungen>>;
+  setzen: (neu: EinstellungenEingabe) => Promise<Antwort<Benachrichtigungen>>;
   anlegen: (neu: NeuerEmpfaenger) => Promise<Antwort<Empfaenger>>;
   entfernen: (empfaengerId: string) => Promise<Antwort<null>>;
   testen: (empfaengerId: string) => Promise<Antwort<TestAntwort>>;
