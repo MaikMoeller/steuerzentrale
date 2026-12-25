@@ -1,5 +1,5 @@
 import { type Antwort, anfragen, api } from "./api.ts";
-import { gemerkt } from "./gemerkt.ts";
+import { gemerkt, sitzungVerwerfen } from "./gemerkt.ts";
 
 /**
  * Where a page sends the browser before it shows anything: the shell needs an account with its
@@ -54,6 +54,8 @@ export const sitzungsZustand = async (): Promise<Zustand> => {
   const zustand = zustandAus(await anfragen<Einrichtung>(EINRICHTUNG));
   if (sitzung !== gemerkt.sitzung) return sitzungsZustand();
   if (zustand === "bereit") sitzung.bereitBis = Date.now() + BEREIT_GILT_MS;
+  // a slower answer to an earlier question is not to say "bereit" after this one
+  else sitzungVerwerfen();
   return zustand;
 };
 
