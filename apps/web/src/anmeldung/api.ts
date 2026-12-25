@@ -51,10 +51,17 @@ export const anfragen = async <T>(pfad: string, init: Anfrage = {}): Promise<Ant
   return fehlschlag(antwort.status, (daten as Fehlerkoerper | null) ?? {});
 };
 
-/** Whatever request the Zentrale refuses for the session: it is not ready any more */
+/** Sign-in, second factor, sign-out, invitation, first owner: they start, change or end a session */
+const AENDERT_SITZUNG = /^\/api\/(auth|v1\/einladung|v1\/erster-inhaber)(\/|$)/;
+
+/**
+ * What was known about the session ends with every answer to such a request, also a failed one: the
+ * Zentrale may have acted on it all the same. It ends too when any request is refused for the session.
+ */
 export const api = async <T>(pfad: string, init?: Anfrage): Promise<Antwort<T>> => {
   const antwort = await anfragen<T>(pfad, init);
-  if (!antwort.ok && (antwort.status === 401 || antwort.fehler === "zweiter_faktor_fehlt"))
-    sitzungVerwerfen();
+  const abgelehnt =
+    !antwort.ok && (antwort.status === 401 || antwort.fehler === "zweiter_faktor_fehlt");
+  if (abgelehnt || AENDERT_SITZUNG.test(pfad)) sitzungVerwerfen();
   return antwort;
 };

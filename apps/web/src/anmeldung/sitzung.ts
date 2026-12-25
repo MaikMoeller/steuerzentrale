@@ -1,5 +1,5 @@
 import { type Antwort, anfragen, api } from "./api.ts";
-import { gemerkt, sitzungVerwerfen } from "./gemerkt.ts";
+import { gemerkt } from "./gemerkt.ts";
 
 /**
  * Where a page sends the browser before it shows anything: the shell needs an account with its
@@ -44,8 +44,8 @@ const BEREIT_GILT_MS = 5 * 60_000;
 
 /**
  * The state of the session. Only "bereit" is kept, so a change of page does not wait for it; any
- * other state is asked for anew. If the session is forgotten (`sitzungVerwerfen`) while the question
- * is on its way, the answer belongs to the one before, and the question is asked again.
+ * other state is asked for anew. If the session is forgotten (`api`) while the question is on its
+ * way, the answer belongs to the one before, and the question is asked again.
  */
 export const sitzungsZustand = async (): Promise<Zustand> => {
   const { sitzung } = gemerkt;
@@ -67,19 +67,7 @@ export const waechterEinsetzen = (pruefung: () => Promise<Zustand>): void => {
   pruefen = pruefung;
 };
 
-const seiteDavor = { ohneRahmen: false };
+export const zielVor = async (pfad: string): Promise<string | undefined> =>
+  pruefen && !ohneRahmen(pfad) ? zielFuer(pfad, await pruefen()) : undefined;
 
-export const zielVor = async (pfad: string): Promise<string | undefined> => {
-  // Sign-in, setup, invitation and first owner start a session or change it: what was known does
-  // not count after them. Forgotten on leaving, not on opening: a question still on its way while
-  // the page opens may be answered for the account before.
-  if (seiteDavor.ohneRahmen) sitzungVerwerfen();
-  seiteDavor.ohneRahmen = ohneRahmen(pfad);
-  return pruefen && !ohneRahmen(pfad) ? zielFuer(pfad, await pruefen()) : undefined;
-};
-
-/** Ends the session; without an answer too the state is asked again, not taken from before */
-export const abmelden = async (): Promise<void> => {
-  await api("/api/auth/sign-out", { body: {} });
-  sitzungVerwerfen();
-};
+export const abmelden = () => api("/api/auth/sign-out", { body: {} });
