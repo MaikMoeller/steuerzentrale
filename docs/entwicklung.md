@@ -64,9 +64,10 @@ map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as
 - **Rechte:** Jede Route steht mit ihrem Recht in `apps/zentrale/src/routes/zugang.ts` (`ROUTEN`) und wird nur darüber
   angelegt; `zugang.test.ts` fragt jede in jeder Rolle ab. Von Better Auths Pfaden sind nur die in `AUTH_PFADE`
   erreichbar.
-- **Eingaben:** Jede ändernde Route prüft ihren Körper mit `eingabe` und einem strikten Schema (`routes/deps.ts`), ohne
-  Angaben mit `ohneAngaben`; ein unbekanntes Feld wird abgewiesen. `zugang.test.ts` prüft das. Nur die Meldung eines
-  Servers übergeht unbekannte Felder ([Meldung](meldung.md)).
+- **Eingaben:** Jede ändernde Route unter `/api/v1` prüft ihren Körper mit `eingabe` (`routes/deps.ts`) und einem
+  strikten Schema, ohne Angaben mit `ohneAngaben`; ein unbekanntes Feld wird abgewiesen. `zugang.test.ts` prüft das.
+  Ausnahme ist die Meldung eines Servers: Sie hat ihr eigenes Schema und übergeht unbekannte Felder
+  ([Meldung](meldung.md)).
 - **Schreiben** geht nur über `schreiben` (`modules/audit`), das in derselben Transaktion ans Audit-Log anfügt; nur
   Messwerte (Meldungen, Prüfungen, offene Befunde) gehen daneben über `messwerte.ts`. Alle anderen Module lesen über eine
   Verbindung, die nicht schreiben kann; ein Test sucht nach Umwegen.
