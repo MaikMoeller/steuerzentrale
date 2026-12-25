@@ -112,9 +112,10 @@ const empfaengerSchema = z.discriminatedUnion("art", [
 
 const grundSchema = z.object({ grund: GRUND }).strict();
 
-/** What the settings' form sends, before the defaults of the schema */
+/** What the settings send, before the defaults of the schema */
 export type EinstellungenEingabe = z.input<typeof setzenSchema>;
 export type EmpfaengerEingabe = z.input<typeof empfaengerSchema>;
+export type EntfernenEingabe = z.input<typeof grundSchema>;
 
 const benachrichtigungenAntwort = (deps: RoutenDeps, betreiberId: string) => ({
   ...einstellungenLesen(deps.db, betreiberId),

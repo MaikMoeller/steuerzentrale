@@ -4,8 +4,10 @@ import type {
   BenachrichtigungenAntwort,
   EinstellungenEingabe,
   EmpfaengerEingabe,
+  EntfernenEingabe,
   TestAntwort,
 } from "../../../zentrale/src/routes/benachrichtigungen.ts";
+import type { OhneAngaben } from "../../../zentrale/src/routes/deps.ts";
 import { type Antwort, api } from "../anmeldung/api.ts";
 
 /*
@@ -15,7 +17,7 @@ import { type Antwort, api } from "../anmeldung/api.ts";
  * the Zentrale and never come back.
  */
 
-export type { Empfaenger, Ruhezeit, Schwere };
+export type { EinstellungenEingabe, Empfaenger, Ruhezeit, Schwere };
 export type Benachrichtigungen = BenachrichtigungenAntwort;
 export type Smtp = NonNullable<Benachrichtigungen["smtp"]>;
 export type Sicherheit = Smtp["sicherheit"];
@@ -42,10 +44,12 @@ export const apiBenachrichtigungen: BenachrichtigungsQuelle = {
   entfernen: (id) =>
     api<null>(`${PFAD}/empfaenger/${encodeURIComponent(id)}`, {
       method: "DELETE",
-      body: {},
+      body: {} satisfies EntfernenEingabe,
     }),
   testen: (id) =>
-    api<TestAntwort>(`${PFAD}/empfaenger/${encodeURIComponent(id)}/test`, { body: {} }),
+    api<TestAntwort>(`${PFAD}/empfaenger/${encodeURIComponent(id)}/test`, {
+      body: {} satisfies OhneAngaben,
+    }),
 };
 
 let quelle: BenachrichtigungsQuelle = apiBenachrichtigungen;

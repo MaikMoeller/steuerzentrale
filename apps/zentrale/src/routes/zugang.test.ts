@@ -135,12 +135,31 @@ describe("a write from a page of another origin", () => {
   });
 });
 
+/** A valid body of each write that takes one; the others take none */
+const DIENST = { name: "Wiki", adresse: "https://wiki.example.org", pfad: "/" };
+const GUELTIG: Partial<Record<RoutenName, object>> = {
+  "PATCH /api/v1/mitglieder/:nutzerId": { rolle: "mitglied" },
+  "POST /api/v1/einladungen": { rolle: "mitglied" },
+  "POST /api/v1/dienste": DIENST,
+  "PUT /api/v1/dienste/:dienstId": DIENST,
+  "POST /api/v1/quellen": { name: "Server 1" },
+  "PUT /api/v1/benachrichtigungen": { smtp: null, ruhezeit: null },
+  "POST /api/v1/benachrichtigungen/empfaenger": {
+    art: "mail",
+    adresse: "a@example.org",
+    abSchwere: "warn",
+  },
+};
+
 describe("the input of a write", () => {
-  it.each(SCHREIBEND)("%s refuses a field it does not know", async (name) => {
+  it.each(SCHREIBEND)("%s is refused for one field it does not know", async (name) => {
     const { pfad, init } = anfrage(name);
+    const body = GUELTIG[name] ?? {};
+    const gueltig = await personen.inhaber.json(pfad, { ...init, body });
+    expect(gueltig.status).not.toBe(400);
     const { status, daten } = await personen.inhaber.json(pfad, {
       ...init,
-      body: { gibt_es_nicht: true },
+      body: { ...body, gibt_es_nicht: true },
     });
     expect({ status, daten }).toEqual({ status: 400, daten: { fehler: "ungueltig" } });
   });

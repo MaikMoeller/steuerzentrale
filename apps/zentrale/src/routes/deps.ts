@@ -50,6 +50,7 @@ export const eingabe = async <S extends z.ZodType>(
 
 /** The body of a write that takes nothing: none or `{}` */
 export const ohneAngaben = z.object({}).strict();
+export type OhneAngaben = z.input<typeof ohneAngaben>;
 
 /** Hands the session cookie Better Auth set for a new account on to the response */
 export const sitzungUebernehmen = (c: Context, headers: Headers): void => {

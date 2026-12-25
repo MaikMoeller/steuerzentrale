@@ -29,7 +29,7 @@ import type { Anfrage, Registrar } from "./zugang.ts";
 
 const name = z.string().trim().min(1).max(200);
 
-const angabenFelder = z
+const angabenSchema = z
   .object({
     name,
     adresse: z
@@ -38,16 +38,11 @@ const angabenFelder = z
       .refine((a) => hostAusAdresse(a) !== undefined),
     pfad: z.string().max(PFAD_MAX).refine(pfadGueltig).default("/"),
   })
-  .strict();
+  .strict()
+  .transform((a) => ({ name: a.name, host: hostAusAdresse(a.adresse) ?? "", pfad: a.pfad }));
 
 /** What the owner enters about a service; the address only as `https://<host>` */
-export type DienstAngaben = z.output<typeof angabenFelder>;
-
-const angabenSchema = angabenFelder.transform((a) => ({
-  name: a.name,
-  host: hostAusAdresse(a.adresse) ?? "",
-  pfad: a.pfad,
-}));
+export type DienstAngaben = z.input<typeof angabenSchema>;
 
 const quelleSchema = z.object({ name }).strict();
 export type QuelleEingabe = z.input<typeof quelleSchema>;

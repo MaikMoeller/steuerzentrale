@@ -1,6 +1,10 @@
 import type { AuditZeile } from "../../../zentrale/src/modules/betrieb/audit.ts";
-import type { Ereignis } from "../../../zentrale/src/modules/betrieb/ereignisse.ts";
+import type {
+  Ereignis,
+  EreignisFilter as FilterDerZentrale,
+} from "../../../zentrale/src/modules/betrieb/ereignisse.ts";
 import type { Seite } from "../../../zentrale/src/modules/betrieb/seite.ts";
+import type { OhneAngaben } from "../../../zentrale/src/routes/deps.ts";
 import type {
   DienstAngaben,
   DienstAntwort,
@@ -33,7 +37,8 @@ export type Quelle = Uebersicht["quellen"][number];
 export type Verfuegbarkeit = VerfuegbarkeitAntwort["monate"];
 
 export type Schwere = Ereignis["schwere"];
-export type EreignisFilter = { schwere?: Schwere[]; ziel?: string[] };
+/** The filters of the list the pages set */
+export type EreignisFilter = Pick<FilterDerZentrale, "schwere" | "ziel">;
 
 /** An entry without the content of the change, which no page shows */
 export type AuditEintrag = Omit<AuditZeile, "inhalt">;
@@ -90,7 +95,7 @@ export const apiZentrale: Zentrale = {
   dienstAendern: (id, a) => api(dienst(id), { method: "PUT", body: a }),
   dienstEntfernen: (id) => api(dienst(id), { method: "DELETE" }),
   quelleAnlegen: (name) => api(`${V1}/quellen`, { body: { name } satisfies QuelleEingabe }),
-  tokenErneuern: (id) => api(`${server(id)}/token`, { body: {} }),
+  tokenErneuern: (id) => api(`${server(id)}/token`, { body: {} satisfies OhneAngaben }),
   quelleEntfernen: (id) => api(server(id), { method: "DELETE" }),
   ereignisse: (filter, weiter) => api(`${V1}/ereignisse${abfrage(filter, weiter)}`),
   audit: (weiter) => api(`${V1}/audit${abfrage({}, weiter)}`),
