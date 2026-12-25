@@ -43,6 +43,10 @@ Die Technik folgt `tech-stack.md` in [firsttris/workflows](https://github.com/fi
 **Solid 2 statt React** und **ein Hono-Server mit statischer SPA statt TanStack Start**. Die Versionen für Solid 2 nennt
 der Skill `solid-2`.
 
+Die Oberfläche schreibt keine Typen der API ab: Die Zentrale exportiert den Typ jeder Antwort und Eingabe,
+`apps/web/src` holt ihn mit `import type` aus `apps/zentrale/src`. Ändert sich eine Antwort, wird `bun run typecheck`
+in der Oberfläche rot. Zur Laufzeit importiert sie nichts aus der Zentrale.
+
 ### Code { #code }
 
 Clean Code, funktional geschrieben: klare Namen, kleine Funktionen, die eine Sache tun, Abhängigkeiten werden

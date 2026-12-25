@@ -1,6 +1,7 @@
 import { Button, buttonClass, Input, m } from "@steuerzentrale/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/solid-router";
 import { createSignal, onSettled, Show } from "solid-js";
+import type { ErsterInhaberAntwort } from "../../../zentrale/src/routes/erster-inhaber.ts";
 import { api } from "../anmeldung/api.ts";
 import { Fehler, fehlerText, felder, KartenSeite } from "../seiten/anmeldung-teile.tsx";
 import { KontoFelder } from "../seiten/konto-felder.tsx";
@@ -14,7 +15,7 @@ const ErsterInhaber = () => {
   const [offen, setOffen] = createSignal<boolean>();
   const [fehler, setFehler] = createSignal("");
   onSettled(() => {
-    void api<{ offen: boolean }>("/api/v1/erster-inhaber").then((antwort) =>
+    void api<ErsterInhaberAntwort>("/api/v1/erster-inhaber").then((antwort) =>
       antwort.ok ? setOffen(antwort.daten.offen) : setFehler(fehlerText(antwort)),
     );
   });

@@ -211,6 +211,7 @@ export const demoZentrale = (
     jetzt: () => JETZT,
     ich: async () =>
       ok({
+        nutzerId: "demo-1",
         name: "Jana Beispiel",
         email: "jana@example.org",
         rolle: "inhaber" as const,

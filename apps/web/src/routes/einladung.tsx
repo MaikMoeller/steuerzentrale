@@ -1,6 +1,7 @@
 import { Button, m } from "@steuerzentrale/ui";
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createSignal, onSettled, Show } from "solid-js";
+import type { EinladungAnsicht } from "../../../zentrale/src/routes/einladungen.ts";
 import { api } from "../anmeldung/api.ts";
 import {
   Fehler,
@@ -11,19 +12,17 @@ import {
 } from "../seiten/anmeldung-teile.tsx";
 import { KontoFelder } from "../seiten/konto-felder.tsx";
 
-type Einladung = { betreiber: string; rolle: string; gueltigBis: number };
-
 /**
  * Accepting an invitation (docs/anmeldung.md): the token stands after the `#` of the link, so it
  * reaches no server log; the page sends it in the body. Then on to the second factor.
  */
 const EinladungSeite = () => {
   const navigate = useNavigate();
-  const [einladung, setEinladung] = createSignal<Einladung>();
+  const [einladung, setEinladung] = createSignal<EinladungAnsicht>();
   const [fehler, setFehler] = createSignal("");
   const token = () => location.hash.slice(1);
   onSettled(() => {
-    void api<Einladung>("/api/v1/einladung/ansehen", { body: { token: token() } }).then(
+    void api<EinladungAnsicht>("/api/v1/einladung/ansehen", { body: { token: token() } }).then(
       (antwort) => (antwort.ok ? setEinladung(antwort.daten) : setFehler(fehlerText(antwort))),
     );
   });
