@@ -1,3 +1,4 @@
+import type { EinrichtungAntwort } from "../../../zentrale/src/routes/konto.ts";
 import { type Antwort, anfragen, api } from "./api.ts";
 import { gemerkt, sitzungVerwerfen } from "./gemerkt.ts";
 
@@ -22,12 +23,7 @@ export const zielFuer = (pfad: string, zustand: Zustand): string | undefined => 
   return undefined;
 };
 
-export type Einrichtung = {
-  passwort: boolean;
-  totp: boolean;
-  passkeys: number;
-  zweiterFaktor: boolean;
-};
+export type Einrichtung = EinrichtungAntwort;
 
 const EINRICHTUNG = "/api/v1/einrichtung";
 
