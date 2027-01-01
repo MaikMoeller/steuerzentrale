@@ -222,6 +222,8 @@ export type Auth = {
   sitzung: (headers: Headers) => Promise<{ nutzerId: string; betreiberId: string | null } | null>;
   /** A new account with membership and session; `headers` carry the session cookie */
   kontoAnlegen: (angaben: KontoAngaben) => Promise<Konto>;
+  /** Takes back an account just made, with its sign-in data, memberships and sessions */
+  kontoZuruecknehmen: (nutzerId: string) => Promise<void>;
   emailVergeben: (email: string) => Promise<boolean>;
   /** Better Auth's member row follows the role in `mitglieder` */
   rolleSetzen: (betreiberId: string, nutzerId: string, rolle: string) => Promise<void>;
@@ -257,6 +259,10 @@ export const createAuth = (deps: AuthDeps): Auth => {
         throw fehler;
       }
     },
+    // Better Auth deletes sessions, sign-in data and the account; the membership follows by its
+    // foreign key (onDelete: cascade in src/db/auth-schema.ts)
+    kontoZuruecknehmen: async (nutzerId) =>
+      (await auth.$context).internalAdapter.deleteUser(nutzerId),
     emailVergeben: async (email) =>
       (await (await auth.$context).internalAdapter.findUserByEmail(email)) !== null,
     rolleSetzen: async (betreiberId, nutzerId, rolle) => {
