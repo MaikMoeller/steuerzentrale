@@ -88,7 +88,7 @@ export type EinladungAnsicht = ReturnType<typeof einladungAnsicht>;
 /**
  * Enters the new account as a member and the invitation as accepted. Making the account takes a
  * moment, in which the invitation can be withdrawn, by hand or with the member who made it: then
- * the withdrawal wins, and the answer is false. Whenever the membership does not come about, the
+ * the withdrawal wins, and the answer is false. Then, and when entering the member fails, the
  * account is taken back, or it would block its address without belonging to anyone.
  */
 const beitreten = async (

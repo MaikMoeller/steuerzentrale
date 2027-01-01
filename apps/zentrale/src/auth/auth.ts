@@ -259,8 +259,9 @@ export const createAuth = (deps: AuthDeps): Auth => {
         throw fehler;
       }
     },
-    // Better Auth deletes sessions, sign-in data and the account; the membership follows by its
-    // foreign key (onDelete: cascade in src/db/auth-schema.ts)
+    // deleteUser deletes sessions, sign-in data and the account (better-auth 1.7.26,
+    // dist/db/internal-adapter.mjs); the membership follows by its foreign key (onDelete: cascade
+    // in src/db/auth-schema.ts)
     kontoZuruecknehmen: async (nutzerId) =>
       (await auth.$context).internalAdapter.deleteUser(nutzerId),
     emailVergeben: async (email) =>
